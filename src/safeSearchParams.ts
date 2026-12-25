@@ -5,18 +5,17 @@ import type {
   TDtObjOutput,
   TDtObjOutputStrict,
   TDtParseOutput,
-  TReadonlyURLSearchParams,
   TSafeSearchParams,
 } from "./types.ts";
 
 export function safeSearchParams(
-  init?:
-    | Iterable<string[]>
-    | Record<string, string>
-    | string
-    | URLSearchParams,
+  init?: Iterable<string[]> | Record<string, string> | string | URLSearchParams,
 ): TSafeSearchParams {
-  const urlSearchParams: TReadonlyURLSearchParams = new URLSearchParams(init);
+  // URLSearchParams accepts any iterable of string pairs at runtime, but the
+  // DOM type only declares arrays, so widen the init type for this call.
+  const urlSearchParams = new URLSearchParams(
+    init as string | string[][] | Record<string, string> | URLSearchParams | undefined,
+  );
   const cache = new Map<string, string[]>();
 
   return {
@@ -46,12 +45,7 @@ export function safeSearchParams(
   function getOrThrow<Out>(name: string, type: TDatatype<Out>): Out {
     const parsed = getInternal(name, type);
     if (!parsed.valid) {
-      throw createSafeSearchParamsErreur(
-        name,
-        type,
-        getAllFromCache(name),
-        parsed.error,
-      );
+      throw createSafeSearchParamsErreur(name, type, getAllFromCache(name), parsed.error);
     }
     return parsed.value;
   }
@@ -74,9 +68,7 @@ export function safeSearchParams(
     return output as TDtObjOutput<Obj>;
   }
 
-  function getObjStrict<Obj extends TDtObjBase>(
-    obj: Obj,
-  ): TDtObjOutputStrict<Obj> | null {
+  function getObjStrict<Obj extends TDtObjBase>(obj: Obj): TDtObjOutputStrict<Obj> | null {
     const output: Record<string, any> = {};
     for (const [name, type] of Object.entries(obj)) {
       const parsed = getInternal(name, type);
@@ -88,9 +80,7 @@ export function safeSearchParams(
     return output as TDtObjOutputStrict<Obj>;
   }
 
-  function getObjOrThrow<Obj extends TDtObjBase>(
-    obj: Obj,
-  ): TDtObjOutputStrict<Obj> {
+  function getObjOrThrow<Obj extends TDtObjBase>(obj: Obj): TDtObjOutputStrict<Obj> {
     const output: Record<string, any> = {};
     for (const [name, type] of Object.entries(obj)) {
       const value = getOrThrow(name, type);
@@ -99,11 +89,7 @@ export function safeSearchParams(
     return output as TDtObjOutputStrict<Obj>;
   }
 
-  function append<T>(
-    name: string,
-    type: TDatatype<T>,
-    value: T,
-  ): TSafeSearchParams {
+  function append<T>(name: string, type: TDatatype<T>, value: T): TSafeSearchParams {
     const serialized = type.serialize(value);
     const nextUrlSearchParams = new URLSearchParams(urlSearchParams);
     serialized.forEach((v) => nextUrlSearchParams.append(name, v));
@@ -116,11 +102,7 @@ export function safeSearchParams(
     return safeSearchParams(nextUrlSearchParams);
   }
 
-  function set<T>(
-    name: string,
-    type: TDatatype<T>,
-    value: T,
-  ): TSafeSearchParams {
+  function set<T>(name: string, type: TDatatype<T>, value: T): TSafeSearchParams {
     const serialized = type.serialize(value);
     return setInternal({ [name]: serialized });
   }
@@ -131,10 +113,7 @@ export function safeSearchParams(
     return safeSearchParams(nextUrlSearchParams);
   }
 
-  function setObj<Obj extends TDtObjBase>(
-    obj: Obj,
-    values: TDtObjOutput<Obj>,
-  ): TSafeSearchParams {
+  function setObj<Obj extends TDtObjBase>(obj: Obj, values: TDtObjOutput<Obj>): TSafeSearchParams {
     const nextValues: Record<string, string[]> = {};
     for (const [name, type] of Object.entries(obj)) {
       nextValues[name] = type.serialize(values[name]);
@@ -154,10 +133,7 @@ export function safeSearchParams(
     return all;
   }
 
-  function getInternal<Out>(
-    name: string,
-    type: TDatatype<Out>,
-  ): TDtParseOutput<Out> {
+  function getInternal<Out>(name: string, type: TDatatype<Out>): TDtParseOutput<Out> {
     const all = getAllFromCache(name);
     const parsed = type.parse(all);
     return parsed;
