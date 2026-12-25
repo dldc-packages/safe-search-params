@@ -5,9 +5,7 @@ import type { TDatatype, TDtParseOutput } from "./types.ts";
  * @param parser - The datatype parser to be wrapped.
  * @returns A new datatype parser that ensures the value is not null or undefined.
  */
-export function rRequired<TOut>(
-  parser: TDatatype<TOut>,
-): TDatatype<NonNullable<TOut>> {
+export function rRequired<TOut>(parser: TDatatype<TOut>): TDatatype<NonNullable<TOut>> {
   return {
     name: `Required<${parser.name}>`,
     parse: (input) => {
@@ -37,7 +35,7 @@ export function rString(): TDatatype<string | null> {
       const last = getFirst(input);
       return { valid: true, value: last };
     },
-    serialize: (output) => output === null ? [] : [output],
+    serialize: (output) => (output === null ? [] : [output]),
   };
 }
 
@@ -62,7 +60,7 @@ export function rInteger(): TDatatype<number | null> {
       }
       return { valid: true, value: parsed };
     },
-    serialize: (output) => output === null ? [] : [output.toFixed()],
+    serialize: (output) => (output === null ? [] : [output.toFixed()]),
   };
 }
 
@@ -77,7 +75,7 @@ export function rPresent(): TDatatype<boolean> {
       const last = getFirst(input);
       return { valid: true, value: last !== null };
     },
-    serialize: (output) => output === true ? [""] : [],
+    serialize: (output) => (output === true ? [""] : []),
   };
 }
 
@@ -86,9 +84,7 @@ export function rPresent(): TDatatype<boolean> {
  * @param regex - The regular expression to match against.
  * @returns A datatype parser for strings that match the regex.
  */
-export function rRegex(
-  regex: RegExp,
-): TDatatype<string | null> {
+export function rRegex(regex: RegExp): TDatatype<string | null> {
   return {
     name: `Regex<${regex.source}>`,
     parse: (input) => {
@@ -101,7 +97,7 @@ export function rRegex(
       }
       return { valid: true, value: last };
     },
-    serialize: (output) => output === null ? [] : [output],
+    serialize: (output) => (output === null ? [] : [output]),
   };
 }
 
@@ -110,9 +106,7 @@ export function rRegex(
  * @param values - The array of valid enum values.
  * @returns A datatype parser for strings that match one of the enum values.
  */
-export function rEnum<const T extends string>(
-  values: T[],
-): TDatatype<T | null> {
+export function rEnum<const T extends string>(values: T[]): TDatatype<T | null> {
   return {
     name: `Enum<${values.join(" | ")}>`,
     parse: (input) => {
@@ -125,7 +119,7 @@ export function rEnum<const T extends string>(
       }
       return { valid: true, value: last as T };
     },
-    serialize: (output) => output === null ? [] : [output],
+    serialize: (output) => (output === null ? [] : [output]),
   };
 }
 
@@ -134,9 +128,7 @@ export function rEnum<const T extends string>(
  * @param subType - The datatype parser for the elements of the array.
  * @returns A datatype parser for arrays of the given subtype.
  */
-export function rMultiple<TOut>(
-  subType: TDatatype<TOut>,
-): TDatatype<TOut[]> {
+export function rMultiple<TOut>(subType: TDatatype<TOut>): TDatatype<TOut[]> {
   return {
     name: `Multiple<${subType.name}>`,
     parse: (input) => {

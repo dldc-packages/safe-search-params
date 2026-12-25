@@ -31,10 +31,10 @@ and providing methods to update it.
 
 ## Installation
 
-To install SafeSearchParams, you can use npm or yarn:
+To install SafeSearchParams, use npm, pnpm, or yarn:
 
 ```sh
-deno add jsr:@dldc/safe-search-params
+npm install @dldc/safe-search-params
 ```
 
 ## Usage

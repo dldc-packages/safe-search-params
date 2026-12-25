@@ -8,13 +8,10 @@ export type TSafeSearchParamsErreurData = {
   error: string;
 };
 
-const SafeSearchParamsErreurInternal = createErreurStore<
-  TSafeSearchParamsErreurData
->();
+const SafeSearchParamsErreurInternal = createErreurStore<TSafeSearchParamsErreurData>();
 
-export const SafeSearchParamsErreur: TReadonlyErreurStore<
-  TSafeSearchParamsErreurData
-> = SafeSearchParamsErreurInternal.asReadonly;
+export const SafeSearchParamsErreur: TReadonlyErreurStore<TSafeSearchParamsErreurData> =
+  SafeSearchParamsErreurInternal.asReadonly;
 
 export function createSafeSearchParamsErreur(
   property: string,
@@ -24,9 +21,9 @@ export function createSafeSearchParamsErreur(
 ): Error {
   return SafeSearchParamsErreurInternal.setAndReturn(
     new Error(
-      `Failed to validate ${datatype.name} rule for property "${property}" with values: ${
-        values.join(", ")
-      }. ${error}`,
+      `Failed to validate ${datatype.name} rule for property "${property}" with values: ${values.join(
+        ", ",
+      )}. ${error}`,
     ),
     { property, datatype, values, error },
   );

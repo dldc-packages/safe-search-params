@@ -1,7 +1,9 @@
-export type TDtParseOutput<T> = { valid: true; value: T } | {
-  valid: false;
-  error: string;
-};
+export type TDtParseOutput<T> =
+  | { valid: true; value: T }
+  | {
+      valid: false;
+      error: string;
+    };
 
 export interface TDatatype<Out> {
   readonly name: string;
@@ -14,26 +16,17 @@ export type TDtObjBase = Record<string, TDatatype<any>>;
 /**
  * Simplify a type by removing the `undefined` type
  */
-// deno-lint-ignore ban-types
 export type TSimplify<T> = { [KeyType in keyof T]: T[KeyType] } & {};
 
-export type TDtObjOutput<Obj extends TDtObjBase> = TSimplify<
-  {
-    [K in keyof Obj]: Obj[K] extends TDatatype<infer Out> ? (Out | null)
-      : never;
-  }
->;
+export type TDtObjOutput<Obj extends TDtObjBase> = TSimplify<{
+  [K in keyof Obj]: Obj[K] extends TDatatype<infer Out> ? Out | null : never;
+}>;
 
-export type TDtObjOutputStrict<Obj extends TDtObjBase> = TSimplify<
-  {
-    [K in keyof Obj]: Obj[K] extends TDatatype<infer Out> ? (Out) : never;
-  }
->;
+export type TDtObjOutputStrict<Obj extends TDtObjBase> = TSimplify<{
+  [K in keyof Obj]: Obj[K] extends TDatatype<infer Out> ? Out : never;
+}>;
 
-export type TReadonlyURLSearchParams = Omit<
-  URLSearchParams,
-  "append" | "delete" | "sort" | "set"
->;
+export type TReadonlyURLSearchParams = Omit<URLSearchParams, "append" | "delete" | "sort" | "set">;
 
 export interface TSafeSearchParams {
   /**
@@ -80,17 +73,13 @@ export interface TSafeSearchParams {
    * Get multiple values as the given type, return null if any values are invalid.
    * @param obj
    */
-  getObjStrict<Obj extends TDtObjBase>(
-    obj: Obj,
-  ): TDtObjOutputStrict<Obj> | null;
+  getObjStrict<Obj extends TDtObjBase>(obj: Obj): TDtObjOutputStrict<Obj> | null;
 
   /**
    * Get multiple values as the given type, throwing an error if any values are invalid.
    * @param obj
    */
-  getObjOrThrow<Obj extends TDtObjBase>(
-    obj: Obj,
-  ): TDtObjOutputStrict<Obj>;
+  getObjOrThrow<Obj extends TDtObjBase>(obj: Obj): TDtObjOutputStrict<Obj>;
 
   /**
    * Add a new value to the search params.
@@ -112,11 +101,7 @@ export interface TSafeSearchParams {
    * @param type
    * @param update
    */
-  set<T>(
-    name: string,
-    type: TDatatype<T>,
-    value: T,
-  ): TSafeSearchParams;
+  set<T>(name: string, type: TDatatype<T>, value: T): TSafeSearchParams;
 
   /**
    * Sort the search params by name.
@@ -128,8 +113,5 @@ export interface TSafeSearchParams {
    * @param obj
    * @param update
    */
-  setObj<Obj extends TDtObjBase>(
-    obj: Obj,
-    values: TDtObjOutput<Obj>,
-  ): TSafeSearchParams;
+  setObj<Obj extends TDtObjBase>(obj: Obj, values: TDtObjOutput<Obj>): TSafeSearchParams;
 }
